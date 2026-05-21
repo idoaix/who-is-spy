@@ -37,21 +37,15 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  display: flex; justify-content: center; align-items: center;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
   user-select: none; -webkit-user-select: none;
 }
 .container {
-  width: 100%; max-width: 440px;
-  min-height: 100vh;
-  padding: 20px 16px;
-  display: flex; flex-direction: column;
-  position: relative;
+  width: 100%; max-width: 440px; min-height: 100vh;
+  padding: 20px 16px; display: flex; flex-direction: column;
 }
-/* ===== 屏幕切换 ===== */
 .screen { display: none; flex-direction: column; flex: 1; }
 .screen.active { display: flex; }
 /* ===== 动画 ===== */
@@ -61,21 +55,14 @@ body {
   50% { transform: scale(1.08); }
   100% { transform: scale(1); opacity:1; }
 }
-@keyframes shake { 0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-6px); } 75%{ transform: translateX(6px); } }
-@keyframes pulse { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.05); } }
-@keyframes slideUp { from { transform: translateY(80px); opacity:0; } to { transform: translateY(0); opacity:1; } }
-@keyframes confettiFall { 0%{ transform: translateY(-100px) rotate(0deg); opacity:1; } 100%{ transform: translateY(110vh) rotate(720deg); opacity:0; } }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes confettiFall { 0% { transform: translateY(-100px) rotate(0deg); opacity:1; } 100% { transform: translateY(110vh) rotate(720deg); opacity:0; } }
 .anim-fade { animation: fadeIn 0.4s ease-out; }
 .anim-bounce { animation: bounceIn 0.5s ease-out; }
-.anim-shake { animation: shake 0.4s ease; }
-.anim-slide { animation: slideUp 0.5s ease-out; }
 /* ===== 卡片 ===== */
 .card {
-  background: var(--card);
-  border-radius: var(--radius);
-  padding: 24px 20px;
-  box-shadow: var(--shadow);
-  margin-bottom: 12px;
+  background: var(--card); border-radius: var(--radius);
+  padding: 24px 20px; box-shadow: var(--shadow); margin-bottom: 12px;
 }
 /* ===== 按钮 ===== */
 .btn {
@@ -83,12 +70,9 @@ body {
   gap: 8px; padding: 14px 28px; border: none; border-radius: 50px;
   font-size: 17px; font-weight: 700; cursor: pointer;
   transition: all 0.2s; font-family: var(--font);
-  position: relative; overflow: hidden;
 }
 .btn:active { transform: scale(0.96); }
 .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgba(255,107,107,0.35); }
-.btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 16px rgba(38,222,129,0.35); }
-.btn-blue { background: var(--blue); color: #fff; }
 .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
 .btn-sm { padding: 8px 18px; font-size: 14px; }
 .btn-lg { padding: 18px 40px; font-size: 20px; }
@@ -104,13 +88,32 @@ body {
 .tag-outline { border-color: var(--border); color: var(--text2); }
 .tag-active { border-color: var(--accent); color: var(--accent); background: rgba(255,107,107,0.08); }
 /* ===== 首页 ===== */
-.home-title {
-  font-size: 48px; text-align: center; margin: 60px 0 16px;
-  letter-spacing: 4px; line-height: 1.3;
+.home-card {
+  background: var(--card); border-radius: 24px;
+  padding: 44px 28px 32px; box-shadow: var(--shadow);
+  text-align: center; margin-top: 40px;
 }
-.home-emoji { font-size: 72px; text-align: center; margin-bottom: 8px; }
-.home-subtitle { text-align: center; color: var(--text2); font-size: 15px; margin-bottom: 40px; }
-/* ===== 人数选择器 ===== */
+.home-icon {
+  width: 90px; height: 90px; margin: 0 auto 16px;
+  background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(255,165,2,0.15));
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 50px; animation: float 3s ease-in-out infinite;
+}
+.home-title {
+  font-size: 40px; font-weight: 900; letter-spacing: 6px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+}
+.home-subtitle { color: var(--text2); font-size: 15px; margin-bottom: 24px; }
+.home-features {
+  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 28px; font-size: 13px; color: var(--text2);
+}
+.home-features span {
+  background: var(--bg); padding: 6px 14px; border-radius: 50px;
+}
+/* ===== 配置页 ===== */
 .counter-row { display: flex; align-items: center; justify-content: center; gap: 20px; }
 .counter-btn {
   width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border);
@@ -128,44 +131,34 @@ body {
 .identity-word {
   font-size: 52px; font-weight: 900; letter-spacing: 8px;
   padding: 24px; margin: 16px 0;
-  background: linear-gradient(135deg, #ff6b6b20, #ffa50220);
+  background: linear-gradient(135deg, rgba(255,107,107,0.12), rgba(255,165,2,0.12));
   border-radius: 16px;
 }
-.identity-role { font-size: 18px; color: var(--text2); margin-bottom: 4px; }
 /* ===== 玩家列表 ===== */
 .player-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .player-chip {
   padding: 10px 16px; border-radius: 50px;
   font-size: 14px; font-weight: 600; cursor: pointer;
-  transition: all 0.2s; border: 2px solid var(--border);
-  background: var(--card);
+  transition: all 0.2s; border: 2px solid var(--border); background: var(--card);
 }
 .player-chip.votable:active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .player-chip.eliminated { opacity: 0.35; text-decoration: line-through; pointer-events: none; }
-.player-chip.current { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(255,165,2,0.2); }
 .player-chip.voted { border-color: var(--accent); background: rgba(255,107,107,0.1); }
 /* ===== 进度条 ===== */
 .progress-bar {
   height: 6px; border-radius: 3px; background: var(--border); overflow: hidden;
 }
 .progress-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.4s; }
-/* ===== 计时器 ===== */
-.timer-ring {
-  width: 80px; height: 80px; border-radius: 50%;
-  border: 4px solid var(--border); display: flex;
-  align-items: center; justify-content: center;
-  font-size: 28px; font-weight: 800;
-  position: relative; margin: 0 auto;
-}
-/* ===== 结算特效 ===== */
+/* ===== 结算 ===== */
 .confetti { position: fixed; width: 10px; height: 10px; border-radius: 2px; animation: confettiFall 3s linear infinite; }
 .result-card { text-align: center; padding: 32px 20px; }
 .result-emoji { font-size: 80px; margin-bottom: 16px; }
 /* ===== 响应式 ===== */
 @media (max-width: 380px) {
-  .home-title { font-size: 36px; margin-top: 30px; }
+  .home-title { font-size: 32px; }
   .counter-num { font-size: 44px; }
   .identity-word { font-size: 36px; }
+  .home-card { padding: 32px 18px 24px; }
 }
 /* ===== 深色模式手动切换 ===== */
 body.light { --bg: #fef9f0; --card: #fffef9; --text: #3e2c1c; --text2: #8b7355; --border: #f0e6d8; --shadow: 0 4px 20px rgba(0,0,0,0.08); }
@@ -177,24 +170,21 @@ body.dark  { --bg: #1a1a2e; --card: #252540; --text: #f0e6d3; --text2: #a09ba0; 
 
   <!-- ========== 首页 ========== -->
   <div class="screen active" id="screen-home">
-    <div class="home-emoji">🕵️</div>
-    <div class="home-title">谁是卧底</div>
-    <div class="home-subtitle">一款聚会推理游戏 · 找出隐藏的卧底！</div>
-    <div style="flex:1"></div>
-    <button class="btn btn-primary btn-lg btn-block" onclick="goScreen('config')">
-      开始游戏 🎮
-    </button>
-    <div style="text-align:center;margin-top:12px;">
-      <button class="btn btn-sm btn-outline" onclick="toggleTheme()" id="themeBtn">🌙 深色模式</button>
+    <div class="home-card anim-fade">
+      <div class="home-icon">🕵️</div>
+      <div class="home-title">谁是卧底</div>
+      <div class="home-subtitle">找出隐藏在你身边的卧底！</div>
+      <div class="home-features">
+        <span>👥 4~8人</span><span>📚 9大词库</span><span>📋 白板可选</span>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" onclick="goScreen('config')">🎮 开始游戏</button>
+      <button class="btn btn-sm btn-outline" style="margin-top:14px;" onclick="toggleTheme()" id="themeBtn">🌙 深色模式</button>
     </div>
-    <div style="height:24px"></div>
   </div>
 
   <!-- ========== 配置页 ========== -->
   <div class="screen" id="screen-config">
     <h2 style="font-size:22px;margin-bottom:16px;">⚙️ 游戏配置</h2>
-
-    <!-- 人数 -->
     <div class="card">
       <div style="font-weight:700;margin-bottom:12px;">👥 玩家人数</div>
       <div class="counter-row">
@@ -203,27 +193,21 @@ body.dark  { --bg: #1a1a2e; --card: #252540; --text: #f0e6d3; --text2: #a09ba0; 
         <button class="counter-btn" onclick="adjustPlayers(1)">+</button>
       </div>
     </div>
-
-    <!-- 白板 -->
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
       <div>
         <div style="font-weight:700;">📋 白板角色</div>
-        <div style="font-size:12px;color:var(--text2);">白板不知道任何词，需隐藏身份</div>
+        <div style="font-size:12px;color:var(--text2);">白板不知任何词，需隐藏到底</div>
       </div>
       <div id="whiteboardToggle" style="width:52px;height:30px;border-radius:15px;background:var(--border);cursor:pointer;position:relative;transition:all 0.3s;" onclick="toggleWhiteboard()">
         <div style="width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:all 0.3s;box-shadow:0 1px 3px rgba(0,0,0,0.2);" id="wbKnob"></div>
       </div>
     </div>
-
-    <!-- 词库分类 -->
     <div class="card">
       <div style="font-weight:700;margin-bottom:12px;">📚 词库分类</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;" id="categoryList"></div>
     </div>
-
     <div style="flex:1"></div>
     <button class="btn btn-primary btn-lg btn-block" onclick="startGame()">🎯 开始游戏</button>
-    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="goScreen('home')">← 返回</button>
   </div>
 
   <!-- ========== 查看身份 ========== -->
@@ -231,58 +215,31 @@ body.dark  { --bg: #1a1a2e; --card: #252540; --text: #f0e6d3; --text2: #a09ba0; 
     <div style="font-size:13px;color:var(--accent);text-align:center;margin-bottom:8px;" id="identityHint">请将手机传给第 1 位玩家</div>
     <div class="card identity-card" id="identityCard" onclick="revealIdentity()">
       <div style="font-size:60px;" id="identityCover">🤚</div>
-      <div style="color:var(--text2);margin-top:8px;" id="identityCoverText">点击查看身份</div>
+      <div style="color:var(--text2);margin-top:8px;" id="identityCoverText">点击查看你的词</div>
       <div style="display:none;" id="identityReveal">
-        <div class="identity-role" id="roleLabel"></div>
         <div class="identity-word" id="wordDisplay"></div>
       </div>
     </div>
     <div class="progress-bar" style="margin:12px 0;"><div class="progress-fill" id="identityProgress" style="width:0%"></div></div>
-    <button class="btn btn-primary btn-block" id="identityNextBtn" style="display:none;" onclick="nextIdentity()">传给下一位 →</button>
-  </div>
-
-  <!-- ========== 发言阶段 ========== -->
-  <div class="screen" id="screen-speech">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <div style="font-weight:700;">🗣️ 发言阶段</div>
-      <div style="font-size:13px;color:var(--text2);">第 <span id="speechRound">1</span> 轮</div>
-    </div>
-    <div class="card" style="text-align:center;">
-      <div style="font-size:14px;color:var(--text2);">当前发言玩家</div>
-      <div style="font-size:28px;font-weight:800;margin:8px 0;" id="currentSpeaker">玩家1</div>
-      <div class="timer-ring" id="timerRing">30</div>
-      <div style="font-size:13px;color:var(--text2);margin-top:8px;">请用一句话描述你的词（不要说原词！）</div>
-    </div>
-    <div style="text-align:center;margin:8px 0;">
-      <button class="btn btn-sm btn-outline" onclick="skipSpeechCountdown()">⏭ 跳过计时</button>
-    </div>
-    <button class="btn btn-green btn-lg btn-block" onclick="nextSpeaker()" id="speechNextBtn">下一位发言 →</button>
+    <button class="btn btn-primary btn-block" id="identityNextBtn" style="display:none;" onclick="nextIdentity()">记住！传给下一位 →</button>
   </div>
 
   <!-- ========== 投票阶段 ========== -->
   <div class="screen" id="screen-vote">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="font-weight:700;">🗳️ 投票淘汰</div>
-      <div style="font-size:13px;color:var(--text2);">选出一名可疑玩家</div>
+      <div style="font-size:13px;color:var(--text2);">第 <span id="voteRound">1</span> 轮</div>
     </div>
     <div class="card">
-      <div style="text-align:center;color:var(--text2);margin-bottom:12px;">你认为谁是卧底？点击头像投票</div>
+      <div style="text-align:center;color:var(--text2);margin-bottom:16px;">讨论后，选出你认为最可疑的玩家</div>
       <div class="player-list" id="voteList"></div>
     </div>
-    <div id="voteResultBox" style="display:none;text-align:center;" class="anim-fade">
-      <div class="card" style="background:rgba(255,107,107,0.1);">
-        <div style="font-size:14px;color:var(--text2);">投票结果</div>
-        <div style="font-size:24px;font-weight:800;margin:8px 0;" id="mostVotedName"></div>
-        <div style="font-size:13px;">共 <span id="mostVotedCount">0</span> 票</div>
-      </div>
-    </div>
-    <button class="btn btn-primary btn-lg btn-block" onclick="confirmVote()" id="confirmVoteBtn" disabled>确认投票</button>
-    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="randomVote()">🎲 随机投票</button>
+    <button class="btn btn-primary btn-lg btn-block" onclick="confirmVote()" id="confirmVoteBtn" disabled>🗳️ 确认投票</button>
   </div>
 
   <!-- ========== 淘汰阶段 ========== -->
   <div class="screen" id="screen-eliminate">
-    <div class="card result-card anim-bounce" id="eliminateCard">
+    <div class="card result-card anim-bounce">
       <div style="font-size:64px;margin-bottom:8px;" id="eliminateEmoji">😱</div>
       <div style="font-size:15px;color:var(--text2);">被淘汰的玩家</div>
       <div style="font-size:32px;font-weight:800;margin:8px 0;" id="eliminateName">玩家X</div>
@@ -305,7 +262,6 @@ body.dark  { --bg: #1a1a2e; --card: #252540; --text: #f0e6d3; --text2: #a09ba0; 
       <div class="player-list" id="resultRoles"></div>
     </div>
     <button class="btn btn-primary btn-lg btn-block" onclick="resetGame()">🔄 再来一局</button>
-    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="goScreen('config')">⚙️ 修改配置</button>
   </div>
 
 </div>
@@ -377,24 +333,6 @@ const WORD_LIBRARY = {
     ['外卖','快递'],['共享单车','网约车'],['直播','短视频'],
     ['支付宝','微信支付'],['信用卡','花呗'],
     ['自助餐','套餐'],
-  ],
-  '成人重口味': [
-    ['接吻','舌吻'],['拥抱','依偎'],['调情','撩拨'],['暧昧','暗恋'],
-    ['性感','妩媚'],['妖娆','魅惑'],['勾引','挑逗'],['诱惑','沉沦'],
-    ['私奔','幽会'],['偷情','出轨'],['小三','情妇'],['红杏出墙','金屋藏娇'],
-    ['按摩','推油'],['spa','泡澡'],['鸳鸯浴','混浴'],
-    ['钢管舞','脱衣舞'],['夜店','酒吧'],['KTV','棋牌室'],
-    ['避孕套','避孕药'],['情趣内衣','比基尼'],['丝袜','网袜'],
-    ['皮鞭','绳索'],['蜡烛','低温蜡'],['手铐','眼罩'],
-    ['春梦','噩梦'],['呻吟','喘息'],['香汗','体香'],
-    ['夜总会','洗浴中心'],['按摩店','足疗店'],['红灯区','步行街'],
-    ['猥琐','下流'],['龌龊','肮脏'],['放荡','淫乱'],
-    ['偷窥','偷拍'],['走光','暴露'],['裸奔','裸泳'],
-    ['春药','迷药'],['催情','助兴'],['迷奸','诱奸'],
-    ['十八禁','十九禁'],['限制级','成人级'],['暗网','深网'],
-    ['约炮','一夜情'],['床伴','炮友'],['前任','初恋'],
-    ['钢管','单杠'],['舞女','歌女'],['名媛','交际花'],
-    ['青楼','妓院'],['艺伎','花魁'],['鸭子','牛郎'],
   ],
   '童话小说': [
     ['白雪公主','灰姑娘'],['睡美人','美女与野兽'],['小红帽','狼外婆'],
@@ -496,14 +434,10 @@ let state = {
   playerCount: 6,
   whiteboard: false,
   category: '',
-  players: [],         // { name, role, word, alive }
-  currentPlayerIdx: 0,
+  players: [],
   currentRound: 1,
-  votes: {},
-  chosenWords: null,   // { civilian, spy }
-  identityPhase: 0,    // 当前正在查看身份的玩家序号
-  speechCountdown: 0,
-  countdownTimer: null,
+  chosenWords: null,
+  identityPhase: 0,
 };
 
 // ==================== 初始化 ====================
@@ -517,7 +451,6 @@ function init() {
     tag.onclick = () => selectCategory(c);
     catList.appendChild(tag);
   });
-  // 默认选中第一个
   selectCategory(cats[0]);
   updatePlayerDisplay();
 }
@@ -529,47 +462,34 @@ function selectCategory(cat) {
   });
 }
 
-function adjustPlayers(delta) {
-  state.playerCount = Math.max(4, Math.min(8, state.playerCount + delta));
+function adjustPlayers(d) {
+  state.playerCount = Math.max(4, Math.min(8, state.playerCount + d));
   updatePlayerDisplay();
 }
-
 function updatePlayerDisplay() {
   document.getElementById('playerCount').textContent = state.playerCount;
 }
-
 function toggleWhiteboard() {
   state.whiteboard = !state.whiteboard;
-  const knob = document.getElementById('wbKnob');
-  const track = document.getElementById('whiteboardToggle');
-  if (state.whiteboard) {
-    knob.style.left = '25px';
-    track.style.background = 'var(--accent)';
-  } else {
-    knob.style.left = '3px';
-    track.style.background = 'var(--border)';
-  }
+  const k = document.getElementById('wbKnob');
+  const t = document.getElementById('whiteboardToggle');
+  k.style.left = state.whiteboard ? '25px' : '3px';
+  t.style.background = state.whiteboard ? 'var(--accent)' : 'var(--border)';
 }
-
 function toggleTheme() {
-  const body = document.body;
-  const btn = document.getElementById('themeBtn');
-  if (body.classList.contains('dark')) {
-    body.classList.remove('dark'); body.classList.add('light');
+  const b = document.body, btn = document.getElementById('themeBtn');
+  if (b.classList.contains('dark')) {
+    b.classList.remove('dark'); b.classList.add('light');
     btn.innerHTML = '☀️ 浅色模式';
   } else {
-    body.classList.remove('light'); body.classList.add('dark');
+    b.classList.remove('light'); b.classList.add('dark');
     btn.innerHTML = '🌙 深色模式';
   }
 }
 
-// ==================== 屏幕切换 ====================
 function goScreen(name) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  const target = document.getElementById('screen-' + name);
-  target.classList.add('active');
-  // 滚动到顶部
-  target.scrollTop = 0;
+  document.getElementById('screen-' + name).classList.add('active');
   window.scrollTo(0, 0);
 }
 
@@ -577,22 +497,15 @@ function goScreen(name) {
 function startGame() {
   const n = state.playerCount;
   const hasWB = state.whiteboard;
-
-  // 从词库随机选一组
   const pool = WORD_LIBRARY[state.category];
   const pair = pool[Math.floor(Math.random() * pool.length)];
   state.chosenWords = { civilian: pair[0], spy: pair[1] };
 
-  // 分配角色
   const numSpies = n <= 6 ? 1 : 2;
   const roles = [];
-  // 白板
   if (hasWB) roles.push('whiteboard');
-  // 卧底
   for (let i = 0; i < numSpies; i++) roles.push('spy');
-  // 平民填充余位
   while (roles.length < n) roles.push('civilian');
-  // 洗牌
   shuffle(roles);
 
   state.players = roles.map((role, i) => ({
@@ -603,12 +516,8 @@ function startGame() {
           : state.chosenWords.civilian,
     alive: true,
   }));
-  state.currentPlayerIdx = 0;
   state.currentRound = 1;
-  state.votes = {};
   state.identityPhase = 0;
-
-  // 进入身份查看阶段
   goScreen('identity');
   setupIdentityPhase();
 }
@@ -620,7 +529,7 @@ function shuffle(arr) {
   }
 }
 
-// ==================== 身份查看阶段 ====================
+// ==================== 身份查看 ====================
 function setupIdentityPhase() {
   state.identityPhase = 0;
   document.getElementById('identityReveal').style.display = 'none';
@@ -631,35 +540,29 @@ function setupIdentityPhase() {
     `请将手机传给第 ${state.identityPhase + 1} 位玩家`;
   updateIdentityProgress();
 }
-
 function updateIdentityProgress() {
-  const pct = (state.identityPhase / state.players.length) * 100;
-  document.getElementById('identityProgress').style.width = pct + '%';
+  document.getElementById('identityProgress').style.width =
+    (state.identityPhase / state.players.length * 100) + '%';
 }
-
 function revealIdentity() {
   const p = state.players[state.identityPhase];
   if (!p || document.getElementById('identityReveal').style.display !== 'none') return;
   document.getElementById('identityCover').style.display = 'none';
   document.getElementById('identityCoverText').style.display = 'none';
   document.getElementById('identityReveal').style.display = '';
-  const roleLabels = { spy: '🕵️ 你的身份：卧底', civilian: '👤 你的身份：平民', whiteboard: '📋 你的身份：白板' };
-  document.getElementById('roleLabel').textContent = roleLabels[p.role];
+  // 只显示词，不显示身份
   document.getElementById('wordDisplay').textContent = p.word;
   document.getElementById('identityReveal').classList.add('anim-bounce');
   document.getElementById('identityNextBtn').style.display = '';
 }
-
 function nextIdentity() {
   state.identityPhase++;
   if (state.identityPhase >= state.players.length) {
-    // 身份查看结束，进入发言阶段
-    state.currentPlayerIdx = 0;
-    goScreen('speech');
-    setupSpeech();
+    // 全员看完身份，直接进入投票
+    goScreen('vote');
+    setupVote();
     return;
   }
-  // 下一位玩家
   document.getElementById('identityReveal').style.display = 'none';
   document.getElementById('identityCover').style.display = '';
   document.getElementById('identityCoverText').style.display = '';
@@ -669,138 +572,36 @@ function nextIdentity() {
   updateIdentityProgress();
 }
 
-// ==================== 发言阶段 ====================
-function setupSpeech() {
-  document.getElementById('speechRound').textContent = state.currentRound;
-  showCurrentSpeaker();
-  // 30秒倒计时
-  startCountdown();
-}
-
-function showCurrentSpeaker() {
-  const p = getNextAliveSpeaker();
-  if (!p) return;
-  state.currentPlayerIdx = state.players.indexOf(p);
-  document.getElementById('currentSpeaker').textContent = p.name;
-  document.getElementById('speechNextBtn').style.display = '';
-}
-
-function getNextAliveSpeaker() {
-  const alive = state.players.filter(p => p.alive);
-  // 本轮还没发言的
-  const startIdx = state.currentPlayerIdx;
-  for (let i = startIdx; i < state.players.length; i++) {
-    if (state.players[i].alive) return state.players[i];
-  }
-  // 从头找
-  for (let i = 0; i < startIdx; i++) {
-    if (state.players[i].alive) return state.players[i];
-  }
-  return null;
-}
-
-function startCountdown() {
-  clearInterval(state.countdownTimer);
-  state.speechCountdown = 30;
-  document.getElementById('timerRing').textContent = state.speechCountdown;
-  state.countdownTimer = setInterval(() => {
-    state.speechCountdown--;
-    document.getElementById('timerRing').textContent = state.speechCountdown;
-    if (state.speechCountdown <= 5) {
-      document.getElementById('timerRing').style.borderColor = 'var(--accent)';
-    }
-    if (state.speechCountdown <= 0) {
-      clearInterval(state.countdownTimer);
-      nextSpeaker();
-    }
-  }, 1000);
-}
-
-function skipSpeechCountdown() {
-  clearInterval(state.countdownTimer);
-  state.speechCountdown = 0;
-  document.getElementById('timerRing').textContent = 0;
-  nextSpeaker();
-}
-
-function nextSpeaker() {
-  clearInterval(state.countdownTimer);
-  document.getElementById('timerRing').style.borderColor = 'var(--border)';
-
-  // 找到当前发言者之后的第一个存活玩家
-  const current = state.players[state.currentPlayerIdx];
-  const next = getNextAliveAfter(state.players.indexOf(current));
-
-  if (!next) {
-    // 本轮发言结束，进入投票
-    goScreen('vote');
-    setupVote();
-    return;
-  }
-
-  state.currentPlayerIdx = state.players.indexOf(next);
-  document.getElementById('currentSpeaker').textContent = next.name;
-  startCountdown();
-}
-
-function getNextAliveAfter(idx) {
-  for (let i = idx + 1; i < state.players.length; i++) {
-    if (state.players[i].alive) return state.players[i];
-  }
-  return null;
-}
-
-// ==================== 投票阶段 ====================
+// ==================== 投票 ====================
 function setupVote() {
-  state.votes = {};
-  document.getElementById('voteResultBox').style.display = 'none';
+  state.selectedVote = null;
+  document.getElementById('voteRound').textContent = state.currentRound;
   document.getElementById('confirmVoteBtn').disabled = true;
   renderVoteList();
 }
-
 function renderVoteList() {
   const container = document.getElementById('voteList');
   const alive = state.players.filter(p => p.alive);
   container.innerHTML = alive.map(p => {
-    const cls = 'player-chip votable' + (state.votes.selected === p.name ? ' voted' : '');
+    const cls = 'player-chip votable' + (state.selectedVote === p.name ? ' voted' : '');
     return `<span class="${cls}" onclick="castVote('${p.name}')">${p.name}</span>`;
   }).join('');
 }
-
 function castVote(name) {
-  state.votes.selected = name;
+  state.selectedVote = name;
   document.getElementById('confirmVoteBtn').disabled = false;
-  // 高亮选中
   document.querySelectorAll('#voteList .player-chip').forEach(c => {
     c.classList.toggle('voted', c.textContent === name);
   });
 }
-
-function randomVote() {
-  const alive = state.players.filter(p => p.alive);
-  if (alive.length === 0) return;
-  const random = alive[Math.floor(Math.random() * alive.length)];
-  castVote(random.name);
-}
-
 function confirmVote() {
-  const target = state.votes.selected;
+  const target = state.selectedVote;
   if (!target) return;
-  // 显示结果
-  document.getElementById('voteResultBox').style.display = '';
-  document.getElementById('mostVotedName').textContent = target;
-  document.getElementById('mostVotedCount').textContent = '1';
-
-  // 淘汰该玩家
   const player = state.players.find(p => p.name === target);
   player.alive = false;
-  state.eliminatedPlayer = player;
-
-  // 进入淘汰页
   goScreen('eliminate');
   showElimination(player);
 }
-
 function showElimination(player) {
   const roleMap = {
     spy: '🕵️ 身份：卧底',
@@ -809,7 +610,6 @@ function showElimination(player) {
   };
   document.getElementById('eliminateName').textContent = player.name;
   document.getElementById('eliminateRole').textContent = roleMap[player.role];
-
   if (player.role === 'spy') {
     document.getElementById('eliminateEmoji').textContent = '🎯';
     document.getElementById('eliminateRole').style.color = 'var(--green)';
@@ -826,48 +626,36 @@ function afterElimination() {
   const aliveCivilians = alive.filter(p => p.role === 'civilian');
   const aliveWhiteboard = alive.filter(p => p.role === 'whiteboard');
 
-  // 所有卧底被淘汰 → 平民/白板获胜
   if (aliveSpies.length === 0) {
-    const wbWin = aliveWhiteboard.length > 0;
-    endGame(wbWin ? 'whiteboard' : 'civilian');
+    endGame(aliveWhiteboard.length > 0 ? 'whiteboard' : 'civilian');
     return;
   }
-
-  // 白板存活且只剩ta和卧底 → 白板获胜(如果有白板且只剩卧底+白板)
   if (aliveWhiteboard.length === 1 && aliveCivilians.length === 0 && aliveSpies.length >= 1) {
     endGame('whiteboard');
     return;
   }
-
-  // 卧底人数 >= 平民人数 → 卧底获胜
   if (aliveSpies.length >= aliveCivilians.length && aliveWhiteboard.length === 0) {
     endGame('spy');
     return;
   }
-
-  // 只剩卧底和白板（平民全灭） → 卧底获胜
   if (aliveCivilians.length === 0 && aliveSpies.length > 0) {
     endGame('spy');
     return;
   }
 
-  // 游戏继续，进入下一轮发言
+  // 游戏继续，进入下一轮投票
   state.currentRound++;
-  state.currentPlayerIdx = 0;
-  goScreen('speech');
-  document.getElementById('speechRound').textContent = state.currentRound;
-  showCurrentSpeaker();
-  startCountdown();
+  goScreen('vote');
+  setupVote();
 }
 
 // ==================== 结算 ====================
 function endGame(winner) {
   goScreen('result');
   spawnConfetti();
-
-  const wordPair = state.chosenWords;
+  const wp = state.chosenWords;
   document.getElementById('resultWords').textContent =
-    `平民: ${wordPair.civilian} ｜ 卧底: ${wordPair.spy}`;
+    `平民: ${wp.civilian} ｜ 卧底: ${wp.spy}`;
 
   if (winner === 'civilian') {
     document.getElementById('resultEmoji').textContent = '🎉';
@@ -876,38 +664,30 @@ function endGame(winner) {
   } else if (winner === 'spy') {
     document.getElementById('resultEmoji').textContent = '🕵️';
     document.getElementById('resultTitle').textContent = '卧底获胜！';
-    document.getElementById('resultDetail').textContent = '卧底成功隐藏到最后，骗过了所有人';
+    document.getElementById('resultDetail').textContent = '卧底成功隐藏到了最后';
   } else if (winner === 'whiteboard') {
     document.getElementById('resultEmoji').textContent = '📋';
     document.getElementById('resultTitle').textContent = '白板获胜！';
     document.getElementById('resultDetail').textContent = '白板零信息存活到了最后';
   }
 
-  // 身份分布
   const container = document.getElementById('resultRoles');
   container.innerHTML = state.players.map(p => {
-    const roleEmoji = p.role === 'spy' ? '🕵️' : p.role === 'whiteboard' ? '📋' : '👤';
+    const emoji = p.role === 'spy' ? '🕵️' : p.role === 'whiteboard' ? '📋' : '👤';
     const dead = p.alive ? '' : ' eliminated';
-    return `<span class="player-chip${dead}">${roleEmoji} ${p.name}</span>`;
+    return `<span class="player-chip${dead}">${emoji} ${p.name}</span>`;
   }).join('');
 }
 
 function resetGame() {
-  clearInterval(state.countdownTimer);
-  state = {
-    ...state,
-    players: [],
-    currentPlayerIdx: 0,
-    currentRound: 1,
-    votes: {},
-    chosenWords: null,
-    identityPhase: 0,
-  };
+  state.players = [];
+  state.currentRound = 1;
+  state.chosenWords = null;
+  state.identityPhase = 0;
   document.getElementById('identityReveal').style.display = 'none';
   document.getElementById('identityCover').style.display = '';
   document.getElementById('identityCoverText').style.display = '';
   goScreen('config');
-  // 清除 confetti
   document.querySelectorAll('.confetti').forEach(c => c.remove());
 }
 
@@ -926,7 +706,6 @@ function spawnConfetti() {
   }
 }
 
-// ==================== 启动 ====================
 init();
 </script>
 </body>
