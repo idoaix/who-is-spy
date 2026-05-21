@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>谁是卧底</title>
+<style>
+/* ===== 主题变量 ===== */
+:root {
+  --bg: #fef9f0;
+  --card: #fffef9;
+  --text: #3e2c1c;
+  --text2: #8b7355;
+  --accent: #ff6b6b;
+  --accent2: #ffa502;
+  --green: #26de81;
+  --blue: #45aaf2;
+  --purple: #a55eea;
+  --border: #f0e6d8;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --radius: 16px;
+  --font: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1a2e;
+    --card: #252540;
+    --text: #f0e6d3;
+    --text2: #a09ba0;
+    --border: #3a3a55;
+    --shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+.container {
+  width: 100%; max-width: 440px;
+  min-height: 100vh;
+  padding: 20px 16px;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+/* ===== 屏幕切换 ===== */
+.screen { display: none; flex-direction: column; flex: 1; }
+.screen.active { display: flex; }
+/* ===== 动画 ===== */
+@keyframes fadeIn { from { opacity:0; transform: translateY(16px); } to { opacity:1; transform: translateY(0); } }
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity:0; }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity:1; }
+}
+@keyframes shake { 0%,100%{ transform: translateX(0); } 25%{ transform: translateX(-6px); } 75%{ transform: translateX(6px); } }
+@keyframes pulse { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.05); } }
+@keyframes slideUp { from { transform: translateY(80px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+@keyframes confettiFall { 0%{ transform: translateY(-100px) rotate(0deg); opacity:1; } 100%{ transform: translateY(110vh) rotate(720deg); opacity:0; } }
+.anim-fade { animation: fadeIn 0.4s ease-out; }
+.anim-bounce { animation: bounceIn 0.5s ease-out; }
+.anim-shake { animation: shake 0.4s ease; }
+.anim-slide { animation: slideUp 0.5s ease-out; }
+/* ===== 卡片 ===== */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+/* ===== 按钮 ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 14px 28px; border: none; border-radius: 50px;
+  font-size: 17px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; font-family: var(--font);
+  position: relative; overflow: hidden;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgba(255,107,107,0.35); }
+.btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 16px rgba(38,222,129,0.35); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+.btn-sm { padding: 8px 18px; font-size: 14px; }
+.btn-lg { padding: 18px 40px; font-size: 20px; }
+.btn-block { display: flex; width: 100%; }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+/* ===== 标签 ===== */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; border: 2px solid transparent;
+}
+.tag-outline { border-color: var(--border); color: var(--text2); }
+.tag-active { border-color: var(--accent); color: var(--accent); background: rgba(255,107,107,0.08); }
+/* ===== 首页 ===== */
+.home-title {
+  font-size: 48px; text-align: center; margin: 60px 0 16px;
+  letter-spacing: 4px; line-height: 1.3;
+}
+.home-emoji { font-size: 72px; text-align: center; margin-bottom: 8px; }
+.home-subtitle { text-align: center; color: var(--text2); font-size: 15px; margin-bottom: 40px; }
+/* ===== 人数选择器 ===== */
+.counter-row { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.counter-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border);
+  background: var(--card); font-size: 24px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; color: var(--text);
+}
+.counter-btn:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.counter-num { font-size: 56px; font-weight: 800; min-width: 60px; text-align: center; }
+/* ===== 身份卡 ===== */
+.identity-card {
+  text-align: center; padding: 32px 20px;
+  border-radius: var(--radius); margin: 12px 0;
+}
+.identity-word {
+  font-size: 52px; font-weight: 900; letter-spacing: 8px;
+  padding: 24px; margin: 16px 0;
+  background: linear-gradient(135deg, #ff6b6b20, #ffa50220);
+  border-radius: 16px;
+}
+.identity-role { font-size: 18px; color: var(--text2); margin-bottom: 4px; }
+/* ===== 玩家列表 ===== */
+.player-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.player-chip {
+  padding: 10px 16px; border-radius: 50px;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; border: 2px solid var(--border);
+  background: var(--card);
+}
+.player-chip.votable:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.player-chip.eliminated { opacity: 0.35; text-decoration: line-through; pointer-events: none; }
+.player-chip.current { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(255,165,2,0.2); }
+.player-chip.voted { border-color: var(--accent); background: rgba(255,107,107,0.1); }
+/* ===== 进度条 ===== */
+.progress-bar {
+  height: 6px; border-radius: 3px; background: var(--border); overflow: hidden;
+}
+.progress-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.4s; }
+/* ===== 计时器 ===== */
+.timer-ring {
+  width: 80px; height: 80px; border-radius: 50%;
+  border: 4px solid var(--border); display: flex;
+  align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 800;
+  position: relative; margin: 0 auto;
+}
+/* ===== 结算特效 ===== */
+.confetti { position: fixed; width: 10px; height: 10px; border-radius: 2px; animation: confettiFall 3s linear infinite; }
+.result-card { text-align: center; padding: 32px 20px; }
+.result-emoji { font-size: 80px; margin-bottom: 16px; }
+/* ===== 响应式 ===== */
+@media (max-width: 380px) {
+  .home-title { font-size: 36px; margin-top: 30px; }
+  .counter-num { font-size: 44px; }
+  .identity-word { font-size: 36px; }
+}
+/* ===== 深色模式手动切换 ===== */
+body.light { --bg: #fef9f0; --card: #fffef9; --text: #3e2c1c; --text2: #8b7355; --border: #f0e6d8; --shadow: 0 4px 20px rgba(0,0,0,0.08); }
+body.dark  { --bg: #1a1a2e; --card: #252540; --text: #f0e6d3; --text2: #a09ba0; --border: #3a3a55; --shadow: 0 4px 20px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body class="dark">
+<div class="container" id="app">
+
+  <!-- ========== 首页 ========== -->
+  <div class="screen active" id="screen-home">
+    <div class="home-emoji">🕵️</div>
+    <div class="home-title">谁是卧底</div>
+    <div class="home-subtitle">一款聚会推理游戏 · 找出隐藏的卧底！</div>
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="goScreen('config')">
+      开始游戏 🎮
+    </button>
+    <div style="text-align:center;margin-top:12px;">
+      <button class="btn btn-sm btn-outline" onclick="toggleTheme()" id="themeBtn">🌙 深色模式</button>
+    </div>
+    <div style="height:24px"></div>
+  </div>
+
+  <!-- ========== 配置页 ========== -->
+  <div class="screen" id="screen-config">
+    <h2 style="font-size:22px;margin-bottom:16px;">⚙️ 游戏配置</h2>
+
+    <!-- 人数 -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:12px;">👥 玩家人数</div>
+      <div class="counter-row">
+        <button class="counter-btn" onclick="adjustPlayers(-1)">−</button>
+        <div class="counter-num" id="playerCount">6</div>
+        <button class="counter-btn" onclick="adjustPlayers(1)">+</button>
+      </div>
+    </div>
+
+    <!-- 白板 -->
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-weight:700;">📋 白板角色</div>
+        <div style="font-size:12px;color:var(--text2);">白板不知道任何词，需隐藏身份</div>
+      </div>
+      <div id="whiteboardToggle" style="width:52px;height:30px;border-radius:15px;background:var(--border);cursor:pointer;position:relative;transition:all 0.3s;" onclick="toggleWhiteboard()">
+        <div style="width:24px;height:24px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:all 0.3s;box-shadow:0 1px 3px rgba(0,0,0,0.2);" id="wbKnob"></div>
+      </div>
+    </div>
+
+    <!-- 词库分类 -->
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:12px;">📚 词库分类</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="categoryList"></div>
+    </div>
+
+    <div style="flex:1"></div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="startGame()">🎯 开始游戏</button>
+    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="goScreen('home')">← 返回</button>
+  </div>
+
+  <!-- ========== 查看身份 ========== -->
+  <div class="screen" id="screen-identity">
+    <div style="font-size:13px;color:var(--accent);text-align:center;margin-bottom:8px;" id="identityHint">请将手机传给第 1 位玩家</div>
+    <div class="card identity-card" id="identityCard" onclick="revealIdentity()">
+      <div style="font-size:60px;" id="identityCover">🤚</div>
+      <div style="color:var(--text2);margin-top:8px;" id="identityCoverText">点击查看身份</div>
+      <div style="display:none;" id="identityReveal">
+        <div class="identity-role" id="roleLabel"></div>
+        <div class="identity-word" id="wordDisplay"></div>
+      </div>
+    </div>
+    <div class="progress-bar" style="margin:12px 0;"><div class="progress-fill" id="identityProgress" style="width:0%"></div></div>
+    <button class="btn btn-primary btn-block" id="identityNextBtn" style="display:none;" onclick="nextIdentity()">传给下一位 →</button>
+  </div>
+
+  <!-- ========== 发言阶段 ========== -->
+  <div class="screen" id="screen-speech">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="font-weight:700;">🗣️ 发言阶段</div>
+      <div style="font-size:13px;color:var(--text2);">第 <span id="speechRound">1</span> 轮</div>
+    </div>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:14px;color:var(--text2);">当前发言玩家</div>
+      <div style="font-size:28px;font-weight:800;margin:8px 0;" id="currentSpeaker">玩家1</div>
+      <div class="timer-ring" id="timerRing">30</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:8px;">请用一句话描述你的词（不要说原词！）</div>
+    </div>
+    <div style="text-align:center;margin:8px 0;">
+      <button class="btn btn-sm btn-outline" onclick="skipSpeechCountdown()">⏭ 跳过计时</button>
+    </div>
+    <button class="btn btn-green btn-lg btn-block" onclick="nextSpeaker()" id="speechNextBtn">下一位发言 →</button>
+  </div>
+
+  <!-- ========== 投票阶段 ========== -->
+  <div class="screen" id="screen-vote">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="font-weight:700;">🗳️ 投票淘汰</div>
+      <div style="font-size:13px;color:var(--text2);">选出一名可疑玩家</div>
+    </div>
+    <div class="card">
+      <div style="text-align:center;color:var(--text2);margin-bottom:12px;">你认为谁是卧底？点击头像投票</div>
+      <div class="player-list" id="voteList"></div>
+    </div>
+    <div id="voteResultBox" style="display:none;text-align:center;" class="anim-fade">
+      <div class="card" style="background:rgba(255,107,107,0.1);">
+        <div style="font-size:14px;color:var(--text2);">投票结果</div>
+        <div style="font-size:24px;font-weight:800;margin:8px 0;" id="mostVotedName"></div>
+        <div style="font-size:13px;">共 <span id="mostVotedCount">0</span> 票</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="confirmVote()" id="confirmVoteBtn" disabled>确认投票</button>
+    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="randomVote()">🎲 随机投票</button>
+  </div>
+
+  <!-- ========== 淘汰阶段 ========== -->
+  <div class="screen" id="screen-eliminate">
+    <div class="card result-card anim-bounce" id="eliminateCard">
+      <div style="font-size:64px;margin-bottom:8px;" id="eliminateEmoji">😱</div>
+      <div style="font-size:15px;color:var(--text2);">被淘汰的玩家</div>
+      <div style="font-size:32px;font-weight:800;margin:8px 0;" id="eliminateName">玩家X</div>
+      <div style="font-size:18px;color:var(--accent);font-weight:700;" id="eliminateRole">身份：卧底 🕵️</div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="afterElimination()" id="eliminateNextBtn">继续 →</button>
+  </div>
+
+  <!-- ========== 结算页 ========== -->
+  <div class="screen" id="screen-result">
+    <div class="card result-card anim-bounce">
+      <div class="result-emoji" id="resultEmoji">🎉</div>
+      <div style="font-size:28px;font-weight:800;margin-bottom:8px;" id="resultTitle">平民获胜！</div>
+      <div style="font-size:14px;color:var(--text2);margin-bottom:16px;" id="resultDetail"></div>
+      <div style="background:var(--bg);border-radius:12px;padding:16px;margin-bottom:16px;">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:4px;">本局词库</div>
+        <div style="font-size:20px;font-weight:700;" id="resultWords"></div>
+      </div>
+      <div style="font-size:14px;color:var(--text2);margin-bottom:4px;">身份分布</div>
+      <div class="player-list" id="resultRoles"></div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="resetGame()">🔄 再来一局</button>
+    <button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="goScreen('config')">⚙️ 修改配置</button>
+  </div>
+
+</div>
+
+<script>
+// ==================== 词库 ====================
+const WORD_LIBRARY = {
+  '大杂烩': [
+    ['包子','饺子'],['牛奶','豆浆'],['西瓜','哈密瓜'],['铅笔','钢笔'],['沙发','椅子'],
+    ['苹果','梨'],['猫','狗'],['太阳','月亮'],['眼睛','耳朵'],['手机','电脑'],
+    ['冰箱','冰柜'],['碗','盘子'],['拖鞋','凉鞋'],['篮球','足球'],['雨伞','遮阳伞'],
+    ['枕头','靠垫'],['牙膏','洗面奶'],['毛巾','浴巾'],['闹钟','手表'],['钥匙','门卡'],
+    ['电梯','扶梯'],['地铁','轻轨'],['火车','高铁'],['飞机','直升机'],['自行车','电动车'],
+    ['口红','唇膏'],['香水','花露水'],['戒指','手镯'],['耳环','耳钉'],['项链','吊坠'],
+    ['衬衫','T恤'],['毛衣','卫衣'],['风衣','大衣'],['短裤','七分裤'],['棉被','毛毯'],
+    ['火锅','麻辣烫'],['烧烤','铁板烧'],['奶茶','果茶'],['蛋糕','面包'],['饼干','薯片'],
+    ['啤酒','白酒'],['葡萄酒','香槟'],['咖啡','可可'],['绿茶','红茶'],['矿泉水','纯净水'],
+    ['玫瑰','月季'],['菊花','向日葵'],['荷花','睡莲'],['仙人掌','芦荟'],['竹子','甘蔗'],
+  ],
+  '电视电影': [
+    ['甄嬛传','如懿传'],['琅琊榜','庆余年'],['西游记','封神榜'],['水浒传','三国演义'],
+    ['还珠格格','情深深雨濛濛'],['武林外传','炊事班的故事'],['爱情公寓','家有儿女'],
+    ['白夜追凶','无证之罪'],['隐秘的角落','沉默的真相'],['狂飙','扫黑风暴'],
+    ['开端','想见你'],['人民的名义','巡回检察组'],['亮剑','雪豹'],
+    ['仙剑奇侠传','轩辕剑'],['花千骨','三生三世十里桃花'],['楚乔传','有翡'],
+    ['延禧攻略','如懿传'],['知否知否','梦华录'],['陈情令','山河令'],
+    ['大话西游','西游降魔'],['功夫','少林足球'],['喜剧之王','新喜剧之王'],
+    ['无间道','寒战'],['英雄本色','喋血双雄'],['泰坦尼克号','阿凡达'],
+    ['哈利波特','指环王'],['复仇者联盟','正义联盟'],['速度与激情','变形金刚'],
+    ['肖申克的救赎','绿里奇迹'],['阿甘正传','当幸福来敲门'],['盗梦空间','星际穿越'],
+    ['千与千寻','龙猫'],['你的名字','天气之子'],['哪吒之魔童降世','大圣归来'],
+    ['战狼','红海行动'],['唐人街探案','误杀'],['夏洛特烦恼','西虹市首富'],
+    ['我不是药神','送你一朵小红花'],['流浪地球','独行月球'],['长津湖','金刚川'],
+    ['色戒','一代宗师'],['让子弹飞','一步之遥'],['霸王别姬','活着'],
+    ['东邪西毒','花样年华'],['重庆森林','堕落天使'],['大红灯笼高高挂','秋菊打官司'],
+    ['骇客帝国','终结者'],['蝙蝠侠','蜘蛛侠'],['教父','美国往事'],['这个杀手不太冷','暴力街区'],
+  ],
+  '自然地理': [
+    ['长江','黄河'],['太湖','西湖'],['泰山','黄山'],['华山','恒山'],['桂林','张家界'],
+    ['九寨沟','黄龙'],['稻城亚丁','香格里拉'],['大理','丽江'],['三亚','海口'],
+    ['长城','故宫'],['天安门','午门'],['颐和园','圆明园'],['兵马俑','三星堆'],
+    ['布达拉宫','大昭寺'],['敦煌','龙门石窟'],['呼伦贝尔','锡林郭勒'],
+    ['撒哈拉','戈壁'],['亚马逊','刚果'],['尼罗河','幼发拉底河'],
+    ['太平洋','大西洋'],['印度洋','北冰洋'],['北极','南极'],
+    ['喜马拉雅','阿尔卑斯'],['富士山','长白山'],['黄石公园','大峡谷'],
+    ['马尔代夫','巴厘岛'],['夏威夷','塞班岛'],['普吉岛','苏梅岛'],
+    ['死海','里海'],['贝加尔湖','日内瓦湖'],['尼亚加拉瀑布','维多利亚瀑布'],
+    ['地震','海啸'],['台风','飓风'],['龙卷风','沙尘暴'],
+    ['极光','彩虹'],['日食','月食'],['流星雨','彗星'],
+    ['春天','秋天'],['夏天','冬天'],['梅雨','秋老虎'],
+    ['高原','盆地'],['峡谷','裂谷'],['火山','温泉'],
+    ['珊瑚礁','红树林'],['针叶林','阔叶林'],['草原','苔原'],['绿洲','湿地'],
+    ['溶洞','天坑'],['潮汐','洋流'],['极昼','极夜'],
+  ],
+  '人文生活': [
+    ['饺子','馄饨'],['粽子','青团'],['月饼','蛋黄酥'],['汤圆','元宵'],
+    ['豆浆','米糊'],['煎饼果子','手抓饼'],['刀削面','拉面'],['螺蛳粉','酸辣粉'],
+    ['宫保鸡丁','辣子鸡'],['麻婆豆腐','家常豆腐'],['糖醋里脊','锅包肉'],
+    ['旗袍','汉服'],['中山装','西装'],['高跟鞋','坡跟鞋'],
+    ['毛笔','钢笔'],['砚台','墨盒'],['宣纸','棉纸'],
+    ['四合院','土楼'],['窑洞','蒙古包'],['园林','庭院'],
+    ['皮影戏','木偶戏'],['京剧','昆曲'],['相声','小品'],['二人转','评弹'],
+    ['春联','年画'],['灯笼','花灯'],['鞭炮','烟花'],
+    ['红包','压岁钱'],['拜年','贺岁'],['龙舟','赛艇'],
+    ['麻将','扑克'],['围棋','象棋'],['太极拳','八段锦'],
+    ['针灸','拔罐'],['推拿','刮痧'],['枸杞','人参'],['当归','黄芪'],
+    ['元宵节','中秋节'],['端午节','重阳节'],['清明节','中元节'],
+    ['淘宝','京东'],['拼多多','美团'],['抖音','快手'],['微信','QQ'],
+    ['外卖','快递'],['共享单车','网约车'],['直播','短视频'],
+    ['支付宝','微信支付'],['信用卡','花呗'],
+    ['自助餐','套餐'],
+  ],
+  '成人重口味': [
+    ['接吻','舌吻'],['拥抱','依偎'],['调情','撩拨'],['暧昧','暗恋'],
+    ['性感','妩媚'],['妖娆','魅惑'],['勾引','挑逗'],['诱惑','沉沦'],
+    ['私奔','幽会'],['偷情','出轨'],['小三','情妇'],['红杏出墙','金屋藏娇'],
+    ['按摩','推油'],['spa','泡澡'],['鸳鸯浴','混浴'],
+    ['钢管舞','脱衣舞'],['夜店','酒吧'],['KTV','棋牌室'],
+    ['避孕套','避孕药'],['情趣内衣','比基尼'],['丝袜','网袜'],
+    ['皮鞭','绳索'],['蜡烛','低温蜡'],['手铐','眼罩'],
+    ['春梦','噩梦'],['呻吟','喘息'],['香汗','体香'],
+    ['夜总会','洗浴中心'],['按摩店','足疗店'],['红灯区','步行街'],
+    ['猥琐','下流'],['龌龊','肮脏'],['放荡','淫乱'],
+    ['偷窥','偷拍'],['走光','暴露'],['裸奔','裸泳'],
+    ['春药','迷药'],['催情','助兴'],['迷奸','诱奸'],
+    ['十八禁','十九禁'],['限制级','成人级'],['暗网','深网'],
+    ['约炮','一夜情'],['床伴','炮友'],['前任','初恋'],
+    ['钢管','单杠'],['舞女','歌女'],['名媛','交际花'],
+    ['青楼','妓院'],['艺伎','花魁'],['鸭子','牛郎'],
+  ],
+  '童话小说': [
+    ['白雪公主','灰姑娘'],['睡美人','美女与野兽'],['小红帽','狼外婆'],
+    ['三只小猪','七个矮人'],['阿拉丁','辛巴达'],['匹诺曹','小木偶'],
+    ['爱丽丝梦游仙境','绿野仙踪'],['彼得潘','小飞侠'],['海的女儿','小美人鱼'],
+    ['丑小鸭','野天鹅'],['卖火柴的小女孩','快乐王子'],['皇帝的新装','夜莺'],
+    ['孙悟空','哪吒'],['猪八戒','牛魔王'],['白骨精','蜘蛛精'],
+    ['林黛玉','薛宝钗'],['贾宝玉','甄宝玉'],['宋江','晁盖'],['武松','林冲'],
+    ['鲁滨逊','格列佛'],['福尔摩斯','波罗'],['堂吉诃德','桑丘'],
+    ['哈利波特','纳尼亚'],['指环王','冰与火之歌'],['三体','流浪地球'],
+    ['盗墓笔记','鬼吹灯'],['神雕侠侣','射雕英雄传'],['天龙八部','笑傲江湖'],
+    ['挪威的森林','海边的卡夫卡'],['百年孤独','霍乱时期的爱情'],
+    ['小王子','牧羊少年'],['老人与海','白鲸'],['基督山伯爵','铁面人'],
+    ['了不起的盖茨比','麦田里的守望者'],['杀死一只知更鸟','追风筝的人'],
+    ['围城','边城'],['活着','许三观卖血记'],['白鹿原','平凡的世界'],
+    ['简爱','呼啸山庄'],['傲慢与偏见','理智与情感'],['飘','乱世佳人'],
+    ['钟楼怪人','歌剧魅影'],['歌剧院','电影院'],['天鹅湖','胡桃夹子'],
+    ['雷雨','日出'],['茶馆','骆驼祥子'],['孔乙己','祥林嫂'],
+    ['钢铁是怎样炼成的','青年近卫军'],['童年','在人间'],
+    ['哈利波特与魔法石','哈利波特与密室'],
+  ],
+  '行为工具': [
+    ['菜刀','水果刀'],['剪刀','指甲刀'],['螺丝刀','扳手'],['锤子','斧头'],
+    ['筷子','叉子'],['勺子','汤匙'],['锅铲','漏勺'],['炒锅','蒸锅'],
+    ['扫帚','拖把'],['吸尘器','扫地机'],['洗衣机','烘干机'],
+    ['空调','风扇'],['暖气','地暖'],['微波炉','烤箱'],['电磁炉','电陶炉'],
+    ['自行车','电动车'],['汽车','摩托车'],['公交','地铁'],['火车','飞机'],
+    ['挖土机','推土机'],['起重机','吊车'],['搅拌机','水泥车'],
+    ['梯子','脚手架'],['锯子','刨子'],['钉子','螺丝'],
+    ['针','线'],['纽扣','拉链'],['胶水','胶带'],['绳索','铁链'],
+    ['锁','钥匙'],['门闩','插销'],['手电筒','蜡烛'],['打火机','火柴'],
+    ['拐杖','轮椅'],['助听器','眼镜'],['假牙','牙套'],
+    ['手表','怀表'],['指南针','罗盘'],['地图','导航仪'],
+    ['算盘','计算器'],['打字机','打印机'],['复印机','扫描仪'],
+    ['书包','背包'],['行李箱','手提袋'],['钱包','卡包'],
+    ['雨衣','蓑衣'],['太阳镜','护目镜'],['头盔','安全帽'],
+    ['帐篷','睡袋'],['登山杖','滑雪杖'],['潜水镜','泳镜'],
+  ],
+  '历史文化': [
+    ['秦始皇','汉武帝'],['唐太宗','康熙帝'],['武则天','慈禧'],
+    ['孔子','孟子'],['老子','庄子'],['李白','杜甫'],['苏轼','辛弃疾'],
+    ['关羽','张飞'],['诸葛亮','司马懿'],['曹操','刘备'],
+    ['罗马帝国','拜占庭'],['希腊','埃及'],['巴比伦','波斯'],
+    ['拿破仑','凯撒'],['亚历山大','汉尼拔'],['伊丽莎白','维多利亚'],
+    ['哥伦布','麦哲伦'],['达芬奇','米开朗基罗'],['莎士比亚','歌德'],
+    ['火药','印刷术'],['指南针','造纸术'],['蒸汽机','内燃机'],
+    ['一战','二战'],['珍珠港','诺曼底'],['柏林墙','三八线'],
+    ['长征','西行'],['虎门销烟','鸦片战争'],['辛亥革命','五四运动'],
+    ['唐朝','宋朝'],['明朝','清朝'],['罗马','巴黎'],
+    ['金字塔','长城'],['斗兽场','吴哥窟'],['卢浮宫','大英博物馆'],
+    ['青铜器','陶器'],['甲骨文','金文'],['竹简','帛书'],
+    ['科举','高考'],['私塾','书院'],['翰林院','国子监'],
+    ['勾践','夫差'],['西施','貂蝉'],['王昭君','杨贵妃'],
+    ['十字军东征','蒙古西征'],['丝绸之路','茶马古道'],['大运河','坎儿井'],
+    ['闭关锁国','改革开放'],['商鞅变法','王安石变法'],['和亲','通婚'],['禅让','世袭'],
+  ],
+  '娱乐明星': [
+    ['周杰伦','林俊杰'],['刘德华','梁朝伟'],['成龙','李连杰'],
+    ['张学友','陈奕迅'],['王菲','那英'],['张惠妹','蔡依林'],
+    ['邓紫棋','GEM'],['薛之谦','毛不易'],['李荣浩','许嵩'],
+    ['吴亦凡','鹿晗'],['王源','易烊千玺'],['肖战','王一博'],
+    ['杨幂','赵丽颖'],['刘亦菲','唐嫣'],['迪丽热巴','古力娜扎'],
+    ['范冰冰','李冰冰'],['章子怡','巩俐'],['周迅','汤唯'],
+    ['吴京','沈腾'],['黄渤','王宝强'],['徐峥','陈思诚'],
+    ['张艺谋','陈凯歌'],['冯小刚','姜文'],['王家卫','许鞍华'],
+    ['刘翔','姚明'],['林丹','马龙'],['孙杨','宁泽涛'],
+    ['张继科','许昕'],['李娜','郑洁'],['梅西','C罗'],
+    ['科比','詹姆斯'],['乔丹','约翰逊'],['费德勒','纳达尔'],
+    ['林志玲','萧蔷'],['大S','小S'],['谢娜','何炅'],
+    ['汪涵','朱丹'],['撒贝宁','康辉'],['董卿','周涛'],
+    ['贾玲','张小斐'],['马丽','沈腾'],['岳云鹏','孙越'],
+    ['汪峰','朗朗'],['李云迪','王羽佳'],['谭盾','马友友'],
+    ['黄家驹','张国荣'],['梅艳芳','陈百强'],['邓丽君','凤飞飞'],
+    ['赵本山','宋丹丹'],['郭德纲','于谦'],
+  ],
+  '动漫游戏': [
+    ['火影忍者','海贼王'],['死神','鬼灭之刃'],['龙珠','圣斗士星矢'],
+    ['灌篮高手','排球少年'],['名侦探柯南','金田一'],['蜡笔小新','樱桃小丸子'],
+    ['机器猫','奇天烈大百科'],['百变小樱','美少女战士'],['千与千寻','哈尔的移动城堡'],
+    ['进击的巨人','东京食尸鬼'],['刀剑神域','加速世界'],['Fate','空之境界'],
+    ['超级玛丽','索尼克'],['魂斗罗','合金弹头'],['拳皇','街霸'],
+    ['口袋妖怪','数码宝贝'],['游戏王','卡牌对决'],['星际争霸','魔兽争霸'],
+    ['英雄联盟','王者荣耀'],['绝地求生','和平精英'],['CS','穿越火线'],
+    ['我的世界','泰拉瑞亚'],['饥荒','缺氧'],['文明','帝国时代'],
+    ['仙剑奇侠传','古剑奇谭'],['轩辕剑','剑侠情缘'],['梦幻西游','大话西游'],
+    ['原神','崩坏星穹铁道'],['明日方舟','碧蓝航线'],['少女前线','崩坏3'],
+    ['阴阳师','神都夜行录'],['第五人格','黎明杀机'],['炉石传说','影之诗'],
+    ['艾尔登法环','只狼'],['黑暗之魂','血源诅咒'],['塞尔达','最终幻想'],
+    ['怪物猎人','讨鬼传'],['刺客信条','看门狗'],['战神','鬼泣'],
+    ['蜘蛛侠','蝙蝠侠'],['复仇者联盟','X战警'],['忍者神龟','功夫熊猫'],
+    ['花木兰','宝莲灯'],['大闹天宫','哪吒闹海'],['葫芦兄弟','黑猫警长'],
+    ['舒克贝塔','海尔兄弟'],['大头儿子','大耳朵图图'],['喜羊羊','熊出没'],
+    ['秦时明月','画江湖'],['斗破苍穹','武动乾坤'],['全职高手','荣耀'],
+  ],
+};
+
+// ==================== 游戏状态 ====================
+let state = {
+  playerCount: 6,
+  whiteboard: false,
+  category: '',
+  players: [],         // { name, role, word, alive }
+  currentPlayerIdx: 0,
+  currentRound: 1,
+  votes: {},
+  chosenWords: null,   // { civilian, spy }
+  identityPhase: 0,    // 当前正在查看身份的玩家序号
+  speechCountdown: 0,
+  countdownTimer: null,
+};
+
+// ==================== 初始化 ====================
+function init() {
+  const catList = document.getElementById('categoryList');
+  const cats = Object.keys(WORD_LIBRARY);
+  cats.forEach(c => {
+    const tag = document.createElement('span');
+    tag.className = 'tag tag-outline';
+    tag.textContent = c;
+    tag.onclick = () => selectCategory(c);
+    catList.appendChild(tag);
+  });
+  // 默认选中第一个
+  selectCategory(cats[0]);
+  updatePlayerDisplay();
+}
+
+function selectCategory(cat) {
+  state.category = cat;
+  document.querySelectorAll('#categoryList .tag').forEach(t => {
+    t.className = t.textContent === cat ? 'tag tag-active' : 'tag tag-outline';
+  });
+}
+
+function adjustPlayers(delta) {
+  state.playerCount = Math.max(4, Math.min(8, state.playerCount + delta));
+  updatePlayerDisplay();
+}
+
+function updatePlayerDisplay() {
+  document.getElementById('playerCount').textContent = state.playerCount;
+}
+
+function toggleWhiteboard() {
+  state.whiteboard = !state.whiteboard;
+  const knob = document.getElementById('wbKnob');
+  const track = document.getElementById('whiteboardToggle');
+  if (state.whiteboard) {
+    knob.style.left = '25px';
+    track.style.background = 'var(--accent)';
+  } else {
+    knob.style.left = '3px';
+    track.style.background = 'var(--border)';
+  }
+}
+
+function toggleTheme() {
+  const body = document.body;
+  const btn = document.getElementById('themeBtn');
+  if (body.classList.contains('dark')) {
+    body.classList.remove('dark'); body.classList.add('light');
+    btn.innerHTML = '☀️ 浅色模式';
+  } else {
+    body.classList.remove('light'); body.classList.add('dark');
+    btn.innerHTML = '🌙 深色模式';
+  }
+}
+
+// ==================== 屏幕切换 ====================
+function goScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById('screen-' + name);
+  target.classList.add('active');
+  // 滚动到顶部
+  target.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+// ==================== 开始游戏 ====================
+function startGame() {
+  const n = state.playerCount;
+  const hasWB = state.whiteboard;
+
+  // 从词库随机选一组
+  const pool = WORD_LIBRARY[state.category];
+  const pair = pool[Math.floor(Math.random() * pool.length)];
+  state.chosenWords = { civilian: pair[0], spy: pair[1] };
+
+  // 分配角色
+  const numSpies = n <= 6 ? 1 : 2;
+  const roles = [];
+  // 白板
+  if (hasWB) roles.push('whiteboard');
+  // 卧底
+  for (let i = 0; i < numSpies; i++) roles.push('spy');
+  // 平民填充余位
+  while (roles.length < n) roles.push('civilian');
+  // 洗牌
+  shuffle(roles);
+
+  state.players = roles.map((role, i) => ({
+    name: '玩家' + (i + 1),
+    role: role,
+    word: role === 'whiteboard' ? '（无词，请隐藏身份！）'
+          : role === 'spy' ? state.chosenWords.spy
+          : state.chosenWords.civilian,
+    alive: true,
+  }));
+  state.currentPlayerIdx = 0;
+  state.currentRound = 1;
+  state.votes = {};
+  state.identityPhase = 0;
+
+  // 进入身份查看阶段
+  goScreen('identity');
+  setupIdentityPhase();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// ==================== 身份查看阶段 ====================
+function setupIdentityPhase() {
+  state.identityPhase = 0;
+  document.getElementById('identityReveal').style.display = 'none';
+  document.getElementById('identityCover').style.display = '';
+  document.getElementById('identityCoverText').style.display = '';
+  document.getElementById('identityNextBtn').style.display = 'none';
+  document.getElementById('identityHint').textContent =
+    `请将手机传给第 ${state.identityPhase + 1} 位玩家`;
+  updateIdentityProgress();
+}
+
+function updateIdentityProgress() {
+  const pct = (state.identityPhase / state.players.length) * 100;
+  document.getElementById('identityProgress').style.width = pct + '%';
+}
+
+function revealIdentity() {
+  const p = state.players[state.identityPhase];
+  if (!p || document.getElementById('identityReveal').style.display !== 'none') return;
+  document.getElementById('identityCover').style.display = 'none';
+  document.getElementById('identityCoverText').style.display = 'none';
+  document.getElementById('identityReveal').style.display = '';
+  const roleLabels = { spy: '🕵️ 你的身份：卧底', civilian: '👤 你的身份：平民', whiteboard: '📋 你的身份：白板' };
+  document.getElementById('roleLabel').textContent = roleLabels[p.role];
+  document.getElementById('wordDisplay').textContent = p.word;
+  document.getElementById('identityReveal').classList.add('anim-bounce');
+  document.getElementById('identityNextBtn').style.display = '';
+}
+
+function nextIdentity() {
+  state.identityPhase++;
+  if (state.identityPhase >= state.players.length) {
+    // 身份查看结束，进入发言阶段
+    state.currentPlayerIdx = 0;
+    goScreen('speech');
+    setupSpeech();
+    return;
+  }
+  // 下一位玩家
+  document.getElementById('identityReveal').style.display = 'none';
+  document.getElementById('identityCover').style.display = '';
+  document.getElementById('identityCoverText').style.display = '';
+  document.getElementById('identityNextBtn').style.display = 'none';
+  document.getElementById('identityHint').textContent =
+    `请将手机传给第 ${state.identityPhase + 1} 位玩家`;
+  updateIdentityProgress();
+}
+
+// ==================== 发言阶段 ====================
+function setupSpeech() {
+  document.getElementById('speechRound').textContent = state.currentRound;
+  showCurrentSpeaker();
+  // 30秒倒计时
+  startCountdown();
+}
+
+function showCurrentSpeaker() {
+  const p = getNextAliveSpeaker();
+  if (!p) return;
+  state.currentPlayerIdx = state.players.indexOf(p);
+  document.getElementById('currentSpeaker').textContent = p.name;
+  document.getElementById('speechNextBtn').style.display = '';
+}
+
+function getNextAliveSpeaker() {
+  const alive = state.players.filter(p => p.alive);
+  // 本轮还没发言的
+  const startIdx = state.currentPlayerIdx;
+  for (let i = startIdx; i < state.players.length; i++) {
+    if (state.players[i].alive) return state.players[i];
+  }
+  // 从头找
+  for (let i = 0; i < startIdx; i++) {
+    if (state.players[i].alive) return state.players[i];
+  }
+  return null;
+}
+
+function startCountdown() {
+  clearInterval(state.countdownTimer);
+  state.speechCountdown = 30;
+  document.getElementById('timerRing').textContent = state.speechCountdown;
+  state.countdownTimer = setInterval(() => {
+    state.speechCountdown--;
+    document.getElementById('timerRing').textContent = state.speechCountdown;
+    if (state.speechCountdown <= 5) {
+      document.getElementById('timerRing').style.borderColor = 'var(--accent)';
+    }
+    if (state.speechCountdown <= 0) {
+      clearInterval(state.countdownTimer);
+      nextSpeaker();
+    }
+  }, 1000);
+}
+
+function skipSpeechCountdown() {
+  clearInterval(state.countdownTimer);
+  state.speechCountdown = 0;
+  document.getElementById('timerRing').textContent = 0;
+  nextSpeaker();
+}
+
+function nextSpeaker() {
+  clearInterval(state.countdownTimer);
+  document.getElementById('timerRing').style.borderColor = 'var(--border)';
+
+  // 找到当前发言者之后的第一个存活玩家
+  const current = state.players[state.currentPlayerIdx];
+  const next = getNextAliveAfter(state.players.indexOf(current));
+
+  if (!next) {
+    // 本轮发言结束，进入投票
+    goScreen('vote');
+    setupVote();
+    return;
+  }
+
+  state.currentPlayerIdx = state.players.indexOf(next);
+  document.getElementById('currentSpeaker').textContent = next.name;
+  startCountdown();
+}
+
+function getNextAliveAfter(idx) {
+  for (let i = idx + 1; i < state.players.length; i++) {
+    if (state.players[i].alive) return state.players[i];
+  }
+  return null;
+}
+
+// ==================== 投票阶段 ====================
+function setupVote() {
+  state.votes = {};
+  document.getElementById('voteResultBox').style.display = 'none';
+  document.getElementById('confirmVoteBtn').disabled = true;
+  renderVoteList();
+}
+
+function renderVoteList() {
+  const container = document.getElementById('voteList');
+  const alive = state.players.filter(p => p.alive);
+  container.innerHTML = alive.map(p => {
+    const cls = 'player-chip votable' + (state.votes.selected === p.name ? ' voted' : '');
+    return `<span class="${cls}" onclick="castVote('${p.name}')">${p.name}</span>`;
+  }).join('');
+}
+
+function castVote(name) {
+  state.votes.selected = name;
+  document.getElementById('confirmVoteBtn').disabled = false;
+  // 高亮选中
+  document.querySelectorAll('#voteList .player-chip').forEach(c => {
+    c.classList.toggle('voted', c.textContent === name);
+  });
+}
+
+function randomVote() {
+  const alive = state.players.filter(p => p.alive);
+  if (alive.length === 0) return;
+  const random = alive[Math.floor(Math.random() * alive.length)];
+  castVote(random.name);
+}
+
+function confirmVote() {
+  const target = state.votes.selected;
+  if (!target) return;
+  // 显示结果
+  document.getElementById('voteResultBox').style.display = '';
+  document.getElementById('mostVotedName').textContent = target;
+  document.getElementById('mostVotedCount').textContent = '1';
+
+  // 淘汰该玩家
+  const player = state.players.find(p => p.name === target);
+  player.alive = false;
+  state.eliminatedPlayer = player;
+
+  // 进入淘汰页
+  goScreen('eliminate');
+  showElimination(player);
+}
+
+function showElimination(player) {
+  const roleMap = {
+    spy: '🕵️ 身份：卧底',
+    civilian: '👤 身份：平民',
+    whiteboard: '📋 身份：白板',
+  };
+  document.getElementById('eliminateName').textContent = player.name;
+  document.getElementById('eliminateRole').textContent = roleMap[player.role];
+
+  if (player.role === 'spy') {
+    document.getElementById('eliminateEmoji').textContent = '🎯';
+    document.getElementById('eliminateRole').style.color = 'var(--green)';
+  } else {
+    document.getElementById('eliminateEmoji').textContent = '😱';
+    document.getElementById('eliminateRole').style.color = 'var(--accent)';
+  }
+}
+
+// ==================== 淘汰后判断 ====================
+function afterElimination() {
+  const alive = state.players.filter(p => p.alive);
+  const aliveSpies = alive.filter(p => p.role === 'spy');
+  const aliveCivilians = alive.filter(p => p.role === 'civilian');
+  const aliveWhiteboard = alive.filter(p => p.role === 'whiteboard');
+
+  // 所有卧底被淘汰 → 平民/白板获胜
+  if (aliveSpies.length === 0) {
+    const wbWin = aliveWhiteboard.length > 0;
+    endGame(wbWin ? 'whiteboard' : 'civilian');
+    return;
+  }
+
+  // 白板存活且只剩ta和卧底 → 白板获胜(如果有白板且只剩卧底+白板)
+  if (aliveWhiteboard.length === 1 && aliveCivilians.length === 0 && aliveSpies.length >= 1) {
+    endGame('whiteboard');
+    return;
+  }
+
+  // 卧底人数 >= 平民人数 → 卧底获胜
+  if (aliveSpies.length >= aliveCivilians.length && aliveWhiteboard.length === 0) {
+    endGame('spy');
+    return;
+  }
+
+  // 只剩卧底和白板（平民全灭） → 卧底获胜
+  if (aliveCivilians.length === 0 && aliveSpies.length > 0) {
+    endGame('spy');
+    return;
+  }
+
+  // 游戏继续，进入下一轮发言
+  state.currentRound++;
+  state.currentPlayerIdx = 0;
+  goScreen('speech');
+  document.getElementById('speechRound').textContent = state.currentRound;
+  showCurrentSpeaker();
+  startCountdown();
+}
+
+// ==================== 结算 ====================
+function endGame(winner) {
+  goScreen('result');
+  spawnConfetti();
+
+  const wordPair = state.chosenWords;
+  document.getElementById('resultWords').textContent =
+    `平民: ${wordPair.civilian} ｜ 卧底: ${wordPair.spy}`;
+
+  if (winner === 'civilian') {
+    document.getElementById('resultEmoji').textContent = '🎉';
+    document.getElementById('resultTitle').textContent = '平民获胜！';
+    document.getElementById('resultDetail').textContent = '卧底已被成功找出';
+  } else if (winner === 'spy') {
+    document.getElementById('resultEmoji').textContent = '🕵️';
+    document.getElementById('resultTitle').textContent = '卧底获胜！';
+    document.getElementById('resultDetail').textContent = '卧底成功隐藏到最后，骗过了所有人';
+  } else if (winner === 'whiteboard') {
+    document.getElementById('resultEmoji').textContent = '📋';
+    document.getElementById('resultTitle').textContent = '白板获胜！';
+    document.getElementById('resultDetail').textContent = '白板零信息存活到了最后';
+  }
+
+  // 身份分布
+  const container = document.getElementById('resultRoles');
+  container.innerHTML = state.players.map(p => {
+    const roleEmoji = p.role === 'spy' ? '🕵️' : p.role === 'whiteboard' ? '📋' : '👤';
+    const dead = p.alive ? '' : ' eliminated';
+    return `<span class="player-chip${dead}">${roleEmoji} ${p.name}</span>`;
+  }).join('');
+}
+
+function resetGame() {
+  clearInterval(state.countdownTimer);
+  state = {
+    ...state,
+    players: [],
+    currentPlayerIdx: 0,
+    currentRound: 1,
+    votes: {},
+    chosenWords: null,
+    identityPhase: 0,
+  };
+  document.getElementById('identityReveal').style.display = 'none';
+  document.getElementById('identityCover').style.display = '';
+  document.getElementById('identityCoverText').style.display = '';
+  goScreen('config');
+  // 清除 confetti
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+}
+
+// ==================== 特效 ====================
+function spawnConfetti() {
+  const colors = ['#ff6b6b','#ffa502','#26de81','#45aaf2','#a55eea','#ff6348'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = Math.random() * 2 + 's';
+    el.style.animationDuration = (2 + Math.random() * 3) + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+  }
+}
+
+// ==================== 启动 ====================
+init();
+</script>
+</body>
+</html>
